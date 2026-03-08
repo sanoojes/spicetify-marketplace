@@ -1,6 +1,6 @@
 import { t } from "i18next";
 import React from "react";
-import Button from "../../Button";
+import Button from "@/components/Button";
 
 const ReloadModal = () => {
   return (

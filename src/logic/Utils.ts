@@ -1,8 +1,8 @@
 import Chroma from "chroma-js";
 import { t } from "i18next";
 
-import type { CardProps } from "../components/Card/Card";
-import { LOCALSTORAGE_KEYS } from "../constants";
+import type { CardProps } from "@/components/Card/Card";
+import { LOCALSTORAGE_KEYS } from "@/constants";
 import type {
   Author,
   CardItem,
@@ -11,7 +11,7 @@ import type {
   SchemeIni,
   Snippet,
   SortBoxOption
-} from "../types/marketplace-types";
+} from "@/types/marketplace-types";
 
 /**
  * Get localStorage data (or fallback value), given a key

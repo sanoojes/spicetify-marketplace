@@ -2,8 +2,8 @@ import { t } from "i18next";
 import React, { type Key } from "react";
 import { withTranslation } from "react-i18next";
 
-import { CUSTOM_APP_PATH, LOCALSTORAGE_KEYS, SNIPPETS_PAGE_URL } from "../../constants";
-import { openModal } from "../../logic/LaunchModals";
+import { CUSTOM_APP_PATH, LOCALSTORAGE_KEYS, SNIPPETS_PAGE_URL } from "@/constants";
+import { openModal } from "@/logic/LaunchModals";
 import {
   generateKey,
   getLocalStorageDataFromKey,
@@ -11,15 +11,15 @@ import {
   injectUserCSS,
   parseCSS,
   parseIni
-} from "../../logic/Utils";
-import type { CardItem, CardType, Config, SchemeIni, Snippet, VisualConfig } from "../../types/marketplace-types";
-import Button from "../Button";
-import DownloadIcon from "../Icons/DownloadIcon";
-import GitHubIcon from "../Icons/GitHubIcon";
-import TrashIcon from "../Icons/TrashIcon";
-import Tooltip from "../Tooltip";
-import AuthorsDiv from "./AuthorsDiv";
-import TagsDiv from "./TagsDiv";
+} from "@/logic/Utils";
+import type { CardItem, CardType, Config, SchemeIni, Snippet, VisualConfig } from "@/types/marketplace-types";
+import Button from "@/components/Button";
+import DownloadIcon from "@/components/Icons/DownloadIcon";
+import GitHubIcon from "@/components/Icons/GitHubIcon";
+import TrashIcon from "@/components/Icons/TrashIcon";
+import Tooltip from "@/components/Tooltip";
+import AuthorsDiv from "@/components/Card/AuthorsDiv";
+import TagsDiv from "@/components/Card/TagsDiv";
 
 const Spicetify = window.Spicetify;
 

@@ -1,7 +1,7 @@
 import { DragDropContext, Draggable, Droppable, type DropResult } from "@hello-pangea/dnd";
 import React from "react";
-import { LOCALSTORAGE_KEYS } from "../../../constants";
-import type { Config, TabItemConfig } from "../../../types/marketplace-types";
+import { LOCALSTORAGE_KEYS } from "@/constants";
+import type { Config, TabItemConfig } from "@/types/marketplace-types";
 
 const DnDList = (props: { modalConfig: Config; updateConfig: (CONFIG: Config) => void }) => {
   const colorVariable = getComputedStyle(document.body).getPropertyValue("--spice-button-disabled");

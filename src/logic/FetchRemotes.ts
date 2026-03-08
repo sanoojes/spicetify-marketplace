@@ -1,8 +1,8 @@
 import { t } from "i18next";
 
-import { BLACKLIST_URL, ITEMS_PER_REQUEST, SNIPPETS_URL } from "../constants";
-import type { CardItem, RepoTopic, Snippet } from "../types/marketplace-types";
-import { addToSessionStorage, isBlacklisted, processAuthors } from "./Utils";
+import { BLACKLIST_URL, ITEMS_PER_REQUEST, SNIPPETS_URL } from "@/constants";
+import type { CardItem, RepoTopic, Snippet } from "@/types/marketplace-types";
+import { addToSessionStorage, isBlacklisted, processAuthors } from "@/logic/Utils";
 
 // TODO: add sort type, order, etc?
 // https://docs.github.com/en/github/searching-for-information-on-github/searching-on-github/searching-for-repositories#search-by-topic

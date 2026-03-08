@@ -1,6 +1,6 @@
 import React from "react";
 
-import styles from "../styles/modules/toggle.module.scss";
+import styles from "@/styles/modules/toggle.module.scss";
 
 const Toggle = (props: {
   name: string;

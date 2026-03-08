@@ -4,8 +4,8 @@ import React from "react";
 import Editor from "react-simple-code-editor";
 import "prismjs/components/prism-json";
 
-import { exportMarketplace, importMarketplace } from "../../../logic/Utils";
-import Button from "../../Button";
+import { exportMarketplace, importMarketplace } from "@/logic/Utils";
+import Button from "@/components/Button";
 
 const BackupModal = () => {
   const [importText, setImportText] = React.useState("");
