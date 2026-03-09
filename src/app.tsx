@@ -27,19 +27,8 @@ i18n
     }
   });
 
-class App extends React.Component<
-  {
-    t: (key: string) => string;
-  },
-  {
-    count: number;
-    CONFIG: Config;
-  }
-> {
-  state = {
-    count: 0,
-    CONFIG: {} as Config
-  };
+class App extends React.Component<{ t: (key: string) => string }, { CONFIG: Config }> {
+  state = { CONFIG: {} as Config };
 
   CONFIG: Config;
   constructor(props) {
