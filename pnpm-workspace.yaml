@@ -2,5 +2,5 @@ allowBuilds:
   "@parcel/watcher": true
   esbuild: true
   less: true
-overrides:
-  '@spicemod/creator': link:../spicetify-creator/packages/spicemod-creator
+minimumReleaseAgeExclude:
+  - '@spicemod/creator@1.0.0-beta.2'
