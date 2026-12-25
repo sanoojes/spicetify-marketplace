@@ -3,7 +3,7 @@
     "target": "ES2022",
     "jsx": "react",
     "module": "ES2022",
-    "types": ["@spicetify/creator/client"],
+    "types": ["vite/client", "wicg-file-system-access"],
     "moduleResolution": "bundler",
     "outDir": "./dist",
     "esModuleInterop": true,
@@ -13,10 +13,9 @@
     "skipLibCheck": true,
     "noImplicitAny": false,
     "lib": ["ES2022", "DOM"],
-    "baseUrl": ".",
     "paths": {
-      "@/*": ["./src/*"],
-      "@/package.json": ["./package.json"]
+      "#/*": ["./src/*"],
+      "#/package.json": ["./package.json"]
     }
   },
   "include": ["src/**/*"]

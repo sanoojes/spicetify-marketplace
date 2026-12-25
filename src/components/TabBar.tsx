@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Dropdown, { type Option } from "react-dropdown";
 import { withTranslation } from "react-i18next";
-import type { TabItemConfig } from "@/types/marketplace-types";
+import type { TabItemConfig } from "#/types/marketplace-types";
 
 // NOTE: The label and value are the same (e.g. "Extensions")
 type TabOptionConfig = Option & {

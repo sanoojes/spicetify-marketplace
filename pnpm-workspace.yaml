@@ -1,0 +1,6 @@
+allowBuilds:
+  "@parcel/watcher": true
+  esbuild: true
+  less: true
+overrides:
+  '@spicemod/creator': link:../spicetify-creator/packages/spicemod-creator

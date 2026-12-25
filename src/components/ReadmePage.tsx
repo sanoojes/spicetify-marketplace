@@ -1,12 +1,12 @@
 import React from "react";
 import { withTranslation } from "react-i18next";
-import { getMarkdownHTML } from "@/logic/Utils";
-import type { CardType } from "@/types/marketplace-types";
-import Button from "@/components/Button";
-import DownloadIcon from "@/components/Icons/DownloadIcon";
-import GitHubIcon from "@/components/Icons/GitHubIcon";
-import LoadingIcon from "@/components/Icons/LoadingIcon";
-import TrashIcon from "@/components/Icons/TrashIcon";
+import { getMarkdownHTML } from "#/logic/Utils";
+import type { CardType } from "#/types/marketplace-types";
+import Button from "#/components/Button";
+import DownloadIcon from "#/components/Icons/DownloadIcon";
+import GitHubIcon from "#/components/Icons/GitHubIcon";
+import LoadingIcon from "#/components/Icons/LoadingIcon";
+import TrashIcon from "#/components/Icons/TrashIcon";
 
 class ReadmePage extends React.Component<
   {
@@ -61,7 +61,7 @@ class ReadmePage extends React.Component<
   componentDidMount() {
     // Get and set readme html once loaded
     this.getReadmeHTML().then((html) => {
-      if (html == null) return;
+      if (html === null || html === undefined) return;
       this.setState({ html });
     });
   }

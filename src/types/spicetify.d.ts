@@ -1,5 +1,7 @@
 declare namespace Spicetify {
   type Icon =
+    | "addToPlaylist"
+    | "addToQueue"
     | "album"
     | "artist"
     | "block"
@@ -13,22 +15,33 @@ declare namespace Spicetify {
     | "chevron-right"
     | "chromecast-disconnected"
     | "clock"
+    | "collapseLibrary"
     | "collaborative"
     | "computer"
+    | "connectDevice"
     | "copy"
+    | "create"
+    | "credits"
     | "download"
     | "downloaded"
     | "edit"
     | "enhance"
+    | "enterFullScreen"
     | "exclamation-circle"
+    | "excludeTaste"
+    | "expandLibrary"
     | "external-link"
     | "facebook"
     | "follow"
+    | "friendActivity"
     | "fullscreen"
     | "gamepad"
+    | "goToAlbum"
+    | "goToArtist"
     | "grid-view"
     | "heart"
     | "heart-active"
+    | "heartAdd"
     | "instagram"
     | "laptop"
     | "library"
@@ -39,10 +52,13 @@ declare namespace Spicetify {
     | "lyrics"
     | "menu"
     | "minimize"
+    | "miniplayer"
     | "minus"
     | "more"
     | "new-spotify-connect"
+    | "nowPlaying"
     | "offline"
+    | "openDesktop"
     | "pause"
     | "phone"
     | "play"
@@ -53,15 +69,20 @@ declare namespace Spicetify {
     | "podcasts"
     | "projector"
     | "queue"
+    | "radio"
     | "repeat"
     | "repeat-once"
     | "search"
     | "search-active"
+    | "share"
     | "shuffle"
     | "skip-back"
     | "skip-back15"
     | "skip-forward"
     | "skip-forward15"
+    | "skipBack"
+    | "skipForward"
+    | "smartShuffle"
     | "soundbetter"
     | "speaker"
     | "spotify"
@@ -74,8 +95,10 @@ declare namespace Spicetify {
     | "volume"
     | "volume-off"
     | "volume-one-wave"
+    | "volumeHigh"
     | "volume-two-wave"
     | "watch"
+    | "whatsNew"
     | "x";
   type Variant =
     | "bass"
@@ -176,6 +199,7 @@ declare namespace Spicetify {
     index: PlayerIndex;
     item: PlayerTrack;
     shuffle: boolean;
+    smartShuffle: boolean;
     repeat: number;
     speed: number;
     positionAsOfTimestamp: number;
@@ -236,6 +260,17 @@ declare namespace Spicetify {
     album_disc_count: string;
     track_player: string;
     album_title: string;
+    "canvas.artist.avatar"?: string;
+    "canvas.artist.name": string;
+    "canvas.artist.uri": string;
+    "canvas.canvasUri": string;
+    "canvas.entityUri": string;
+    "canvas.explicit": string;
+    "canvas.fileId": string;
+    "canvas.id": string;
+    "canvas.type": string;
+    "canvas.uploadedBy": string;
+    "canvas.url": string;
     "collection.can_add": string;
     image_large_url: string;
     "actions.skipping_prev_past_track": string;
@@ -255,6 +290,18 @@ declare namespace Spicetify {
     duration: string;
     album_track_count: string;
     popularity: string;
+    associated_video_id: string;
+    video_association: string;
+    video_association_image: string;
+    video_association_image_height: string;
+    video_association_image_height_large: string;
+    video_association_image_height_xxlarge: string;
+    video_association_image_large: string;
+    video_association_image_width: string;
+    video_association_image_width_large: string;
+    video_association_image_width_xxlarge: string;
+    video_association_image_xxlarge: string;
+    [key: string]: string;
   };
   type Album = {
     type: string;
@@ -298,6 +345,12 @@ declare namespace Spicetify {
     hifiStatus: number;
   };
   namespace Player {
+    /**
+     *
+     * Contains vast array of internal APIs.
+     * Please explore in Devtool Console.
+     */
+    const origin: any;
     /**
      * Register a listener `type` on Spicetify.Player.
      *
@@ -1300,9 +1353,10 @@ declare namespace Spicetify {
       title: string;
       /**
        * You can specify a string for simple text display
-       * or a HTML element for interactive config/setting menu
+       * or a HTML element for interactive config/setting menu,
+       * or a React JSX element for React-based components
        */
-      content: string | Element;
+      content: string | Element | React.JSX.Element;
       /**
        * Bigger window
        */
@@ -1319,6 +1373,8 @@ declare namespace Spicetify {
   const ReactDOM: typeof import("react-dom/client");
   /** React DOM Server instance to render components to string */
   const ReactDOMServer: typeof import("react-dom/server");
+  /** React JSX runtime instance to transform JSX elements */
+  const ReactJSX: any;
 
   /** Stock React components exposed from Spotify library */
   namespace ReactComponent {
@@ -1924,9 +1980,9 @@ declare namespace Spicetify {
      * Set default app title. This has no effect if the player is running.
      * Will override any previous forced title.
      * @param title Title to set
-     * @return Promise that resolves to a function to cancel forced title. This doesn't reset the title.
+     * @return Promise that resolves to a subscription. Call `cancel()` on it to stop forcing the title. This doesn't reset the title.
      */
-    function set(title: string): Promise<{ clear: () => void }>;
+    function set(title: string): Promise<{ cancel: () => void }>;
     /**
      * Reset app title to default
      */
