@@ -15,7 +15,13 @@ type ThemeManifest = {
 } & Record<string, unknown>;
 
 function isThemeManifest(data: unknown): data is ThemeManifest {
-  return typeof data === "object" && data !== null && "schemes" in data && typeof data.schemes === "object" && data.schemes !== null;
+  return (
+    typeof data === "object" &&
+    data !== null &&
+    "schemes" in data &&
+    typeof data.schemes === "object" &&
+    data.schemes !== null
+  );
 }
 
 function getThemeDevToolsState() {

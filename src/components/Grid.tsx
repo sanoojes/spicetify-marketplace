@@ -215,8 +215,14 @@ class Grid extends React.Component<
     this.newRequest(ITEMS_PER_REQUEST);
   }
 
-  async fetchRepoCards(requestId: number, repos: RepoSearchItem[], fetchManifest: (repo: RepoSearchItem) => Promise<CardItem[] | null>) {
-    const results = await mapWithConcurrency(repos, MANIFEST_FETCH_CONCURRENCY, fetchManifest, () => this.isStaleRequest(requestId));
+  async fetchRepoCards(
+    requestId: number,
+    repos: RepoSearchItem[],
+    fetchManifest: (repo: RepoSearchItem) => Promise<CardItem[] | null>
+  ) {
+    const results = await mapWithConcurrency(repos, MANIFEST_FETCH_CONCURRENCY, fetchManifest, () =>
+      this.isStaleRequest(requestId)
+    );
     return results.flatMap((items, index) => {
       const repo = repos[index];
       return (items ?? []).map((item) => ({
@@ -246,7 +252,12 @@ class Grid extends React.Component<
         if (this.isStaleRequest(requestId)) return -1;
 
         const extensions = await this.fetchRepoCards(requestId, pageOfRepos.items, (repo) =>
-          fetchExtensionManifest(repo.contents_url, repo.default_branch, repo.stargazers_count, this.CONFIG.visual.hideInstalled)
+          fetchExtensionManifest(
+            repo.contents_url,
+            repo.default_branch,
+            repo.stargazers_count,
+            this.CONFIG.visual.hideInstalled
+          )
         );
         if (this.isStaleRequest(requestId)) return -1;
 
@@ -578,14 +589,20 @@ class Grid extends React.Component<
       return (
         <div className="marketplace-content">
           <h2 className="marketplace-card-type-heading">{t(`tabs.${cardType.name}`)}</h2>
-          <div className="marketplace-grid main-gridContainer-gridContainer main-gridContainer-fixedWidth" data-tab={this.CONFIG.activeTab}>
+          <div
+            className="marketplace-grid main-gridContainer-gridContainer main-gridContainer-fixedWidth"
+            data-tab={this.CONFIG.activeTab}
+          >
             {cardsOfType}
           </div>
         </div>
       );
     });
 
-    const installedTabIsEmpty = this.CONFIG.activeTab === "Installed" && this.state.endOfList && cardSections.every((section) => section === null);
+    const installedTabIsEmpty =
+      this.CONFIG.activeTab === "Installed" &&
+      this.state.endOfList &&
+      cardSections.every((section) => section === null);
 
     return (
       <section className="contentSpacing">

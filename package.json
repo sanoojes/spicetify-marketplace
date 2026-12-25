@@ -1,17 +1,17 @@
 {
   "name": "marketplace",
-  "type": "module",
   "version": "1.0.12",
   "private": true,
-  "imports": {
-    "#/package.json": "./package.json",
-    "#/*": "./src/*"
-  },
   "homepage": "https://github.com/spicetify/marketplace",
   "bugs": {
     "url": "https://github.com/spicetify/marketplace/issues"
   },
   "repository": "github:spicetify/marketplace",
+  "type": "module",
+  "imports": {
+    "#/package.json": "./package.json",
+    "#/*": "./src/*"
+  },
   "scripts": {
     "sc": "sc",
     "dev": "vite dev",

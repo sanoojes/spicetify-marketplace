@@ -425,7 +425,9 @@ export const initColorShiftLoop = (schemes: SchemeIni) => {
 export const getColorFromUri = async (uri: string): Promise<string | undefined> => {
   const storedVibrancy = getLocalStorageDataFromKey(LOCALSTORAGE_KEYS.albumArtBasedColorVibrancy, "PROMINENT");
   // Convert camelCase settings values to Spicetify's UPPER_SNAKE_CASE keys.
-  const vibrancy = (typeof storedVibrancy === "string" ? storedVibrancy : "PROMINENT").replace(/([a-z])([A-Z])/g, "$1_$2").toUpperCase();
+  const vibrancy = (typeof storedVibrancy === "string" ? storedVibrancy : "PROMINENT")
+    .replace(/([a-z])([A-Z])/g, "$1_$2")
+    .toUpperCase();
 
   try {
     const colorOptions = await Spicetify.colorExtractor(uri);
@@ -670,7 +672,12 @@ export function sleep(ms: number | undefined) {
 }
 
 // Once `shouldStop` returns true no new calls start, and their result slots stay empty
-export async function mapWithConcurrency<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>, shouldStop?: () => boolean) {
+export async function mapWithConcurrency<T, R>(
+  items: T[],
+  limit: number,
+  fn: (item: T) => Promise<R>,
+  shouldStop?: () => boolean
+) {
   const results = Array.from<R | undefined>({ length: items.length });
   let nextIndex = 0;
 

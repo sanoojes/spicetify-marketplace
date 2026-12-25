@@ -222,19 +222,8 @@ export class Card extends React.Component<
       Spicetify.showNotification(t("notifications.extensionInstallationError"), true);
       return;
     }
-    const {
-      manifest,
-      title,
-      subtitle,
-      authors,
-      user,
-      repo,
-      branch,
-      imageURL,
-      extensionURL,
-      readmeURL,
-      created
-    } = this.props.item;
+    const { manifest, title, subtitle, authors, user, repo, branch, imageURL, extensionURL, readmeURL, created } =
+      this.props.item;
     const record = JSON.stringify({
       manifest,
       type: this.props.type,
@@ -273,7 +262,10 @@ export class Card extends React.Component<
       await marketplaceStorage.mutateAsync((storage) => {
         storage.delete(this.localStorageKey);
         const installedExtensions = readStoredStringArray(storage.get(LOCALSTORAGE_KEYS.installedExtensions));
-        storage.set(LOCALSTORAGE_KEYS.installedExtensions, JSON.stringify(installedExtensions.filter((key) => key !== this.localStorageKey)));
+        storage.set(
+          LOCALSTORAGE_KEYS.installedExtensions,
+          JSON.stringify(installedExtensions.filter((key) => key !== this.localStorageKey))
+        );
       });
 
       console.debug("Removed");
@@ -281,7 +273,11 @@ export class Card extends React.Component<
     }
   }
 
-  async prepareTheme(update = false, activate = true, { stars, lastUpdated }: RecordMeta = this.state): Promise<PreparedTheme | null> {
+  async prepareTheme(
+    update = false,
+    activate = true,
+    { stars, lastUpdated }: RecordMeta = this.state
+  ): Promise<PreparedTheme | null> {
     const item = this.props.item as CardItem;
     if (!item) {
       Spicetify.showNotification(t("notifications.themeInstallationError"), true);
@@ -309,7 +305,22 @@ export class Card extends React.Component<
     // Add to localstorage (this stores a copy of all the card props in the localstorage)
     // TODO: refactor/clean this up
 
-    const { manifest, title, subtitle, authors, user, repo, branch, imageURL, extensionURL, readmeURL, cssURL, schemesURL, include, created } = item;
+    const {
+      manifest,
+      title,
+      subtitle,
+      authors,
+      user,
+      repo,
+      branch,
+      imageURL,
+      extensionURL,
+      readmeURL,
+      cssURL,
+      schemesURL,
+      include,
+      created
+    } = item;
 
     const record = JSON.stringify({
       manifest,
@@ -473,7 +484,10 @@ export class Card extends React.Component<
 
       const installedSnippetKeys = readStoredStringArray(storage.get(LOCALSTORAGE_KEYS.installedSnippets));
       if (!installedSnippetKeys.includes(this.localStorageKey)) {
-        storage.set(LOCALSTORAGE_KEYS.installedSnippets, JSON.stringify([...installedSnippetKeys, this.localStorageKey]));
+        storage.set(
+          LOCALSTORAGE_KEYS.installedSnippets,
+          JSON.stringify([...installedSnippetKeys, this.localStorageKey])
+        );
       }
     });
 
@@ -486,7 +500,10 @@ export class Card extends React.Component<
     await marketplaceStorage.mutateAsync((storage) => {
       storage.delete(this.localStorageKey);
       const installedSnippetKeys = readStoredStringArray(storage.get(LOCALSTORAGE_KEYS.installedSnippets));
-      storage.set(LOCALSTORAGE_KEYS.installedSnippets, JSON.stringify(installedSnippetKeys.filter((key) => key !== this.localStorageKey)));
+      storage.set(
+        LOCALSTORAGE_KEYS.installedSnippets,
+        JSON.stringify(installedSnippetKeys.filter((key) => key !== this.localStorageKey))
+      );
     });
 
     const installedSnippetKeys = getLocalStorageDataFromKey(LOCALSTORAGE_KEYS.installedSnippets, []);

@@ -48,7 +48,10 @@ const SnippetModal = (props: { content?: CardProps; type: ModalType; callback?: 
       const remainingInstalledSnippetKeys = installedSnippetKeys.filter(
         (key: string) => key !== `marketplace:installed:snippet:${props.content?.item.title}`
       );
-      await marketplaceStorage.setItemAsync(LOCALSTORAGE_KEYS.installedSnippets, JSON.stringify(remainingInstalledSnippetKeys));
+      await marketplaceStorage.setItemAsync(
+        LOCALSTORAGE_KEYS.installedSnippets,
+        JSON.stringify(remainingInstalledSnippetKeys)
+      );
     }
 
     await marketplaceStorage.setItemAsync(

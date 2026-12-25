@@ -148,7 +148,8 @@ class App extends React.Component<
   };
 
   render() {
-    if (this.state.storageUnreadable) return <div className="marketplace-storage-error">{t("grid.storageUnreadable")}</div>;
+    if (this.state.storageUnreadable)
+      return <div className="marketplace-storage-error">{t("grid.storageUnreadable")}</div>;
     if (!this.state.storageReady) return null;
 
     const { location, replace } = Spicetify.Platform.History;

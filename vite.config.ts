@@ -7,16 +7,16 @@ export default defineConfig({
       type: "custom-app",
       name: {
         en: "Marketplace",
-        ru: "Маркетплейс",
+        ru: "Маркетплейс"
       },
       entry: {
         app: "src/app.tsx",
-        extension: "src/extension/index.tsx",
+        extension: "src/extension/index.tsx"
       },
       icon: {
         default: "src/assets/icon.svg",
-        active: "src/assets/icon-filled.svg",
-      },
-    }),
-  ],
+        active: "src/assets/icon-filled.svg"
+      }
+    })
+  ]
 });

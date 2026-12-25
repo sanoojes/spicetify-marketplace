@@ -56,7 +56,13 @@ function trimRepoSearchItem(repo: RepoSearchItem): RepoSearchItem {
  * @param page The query page number
  * @returns Array of search results (filtered through the blacklist)
  */
-export async function getTaggedRepos(tag: RepoTopic, page = 1, BLACKLIST: string[] = [], showArchived = false, sortMode = "stars") {
+export async function getTaggedRepos(
+  tag: RepoTopic,
+  page = 1,
+  BLACKLIST: string[] = [],
+  showArchived = false,
+  sortMode = "stars"
+) {
   // www is needed or it will block with "cross-origin" error.
   let url = `https://api.github.com/search/repositories?q=${encodeURIComponent(`topic:${tag}`)}&per_page=${ITEMS_PER_REQUEST}${githubSortParams(sortMode)}`;
 
@@ -419,7 +425,9 @@ export const fetchCssSnippets = async (hideInstalled = false) => {
     }
 
     // Hide installed snippets if option is set and it's installed
-    if (!(hideInstalled && marketplaceStorage.getItem(`marketplace:installed:snippet:${snip.title.replaceAll(" ", "-")}`))) {
+    if (!(
+      hideInstalled && marketplaceStorage.getItem(`marketplace:installed:snippet:${snip.title.replaceAll(" ", "-")}`)
+    )) {
       accum.push(snip);
     }
 

@@ -204,7 +204,10 @@ export async function hydrateMarketplaceStorage() {
         break;
       } catch (error) {
         if (attempt >= HYDRATION_RETRY_DELAYS_MS.length) throw error;
-        console.warn(`Marketplace IndexedDB cache could not be read, retrying (${attempt + 1}/${HYDRATION_RETRY_DELAYS_MS.length})`, error);
+        console.warn(
+          `Marketplace IndexedDB cache could not be read, retrying (${attempt + 1}/${HYDRATION_RETRY_DELAYS_MS.length})`,
+          error
+        );
         resetDatabase();
         await new Promise((resolve) => setTimeout(resolve, HYDRATION_RETRY_DELAYS_MS[attempt]));
       }
@@ -228,7 +231,9 @@ export const marketplaceStorage = {
   },
 
   setItem(key: string, value: string) {
-    void mutateStorage((draft) => draft.set(key, value), true).catch((error) => console.warn("Marketplace item persistence failed", error));
+    void mutateStorage((draft) => draft.set(key, value), true).catch((error) =>
+      console.warn("Marketplace item persistence failed", error)
+    );
   },
 
   async setItemAsync(key: string, value: string) {
@@ -236,7 +241,9 @@ export const marketplaceStorage = {
   },
 
   removeItem(key: string) {
-    void mutateStorage((draft) => draft.delete(key), true).catch((error) => console.warn("Marketplace item removal failed", error));
+    void mutateStorage((draft) => draft.delete(key), true).catch((error) =>
+      console.warn("Marketplace item removal failed", error)
+    );
   },
 
   async removeItemAsync(key: string) {
