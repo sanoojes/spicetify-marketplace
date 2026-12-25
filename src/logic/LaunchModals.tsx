@@ -56,7 +56,11 @@ const getModalSettings = (
         title: t("settings.title"),
         // TODO: If I just use {CONFIG}, it nests it inside another object...
         content: (
-          <SettingsModal CONFIG={CONFIG as Config} updateAppConfig={updateAppConfig as (CONFIG: Config) => void} />
+          <SettingsModal
+            CONFIG={CONFIG as Config}
+            updateAppConfig={updateAppConfig as (CONFIG: Config) => void}
+            onOpenBackup={() => openModal("BACKUP")}
+          />
         ),
         isLarge: true
       };

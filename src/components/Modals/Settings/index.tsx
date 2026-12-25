@@ -2,7 +2,6 @@ import { t } from "i18next";
 import React from "react";
 
 import { LOCALSTORAGE_KEYS, MARKETPLACE_VERSION } from "#/constants";
-import { openModal } from "#/logic/LaunchModals";
 import { getLocalStorageDataFromKey, resetMarketplace, sleep } from "#/logic/Utils";
 import type { Config } from "#/types/marketplace-types";
 import Button from "#/components/Button";
@@ -12,9 +11,10 @@ import DnDList from "#/components/Modals/Settings/DnDList";
 interface Props {
   CONFIG: Config;
   updateAppConfig: (CONFIG: Config) => void;
+  onOpenBackup: () => void;
 }
 
-const SettingsModal = ({ CONFIG, updateAppConfig }: Props) => {
+const SettingsModal = ({ CONFIG, updateAppConfig, onOpenBackup }: Props) => {
   // Basically takes in the app's CONFIG and create the initial state,
   // and copies it into the SettingsModal state
   // then when updating anything in the main state, also updates the SettingsModal state
@@ -143,7 +143,7 @@ const SettingsModal = ({ CONFIG, updateAppConfig }: Props) => {
         <div className="settings-row">
           <span className="col description">{t("settings.backupLabel")}</span>
           <div className="col action">
-            <Button onClick={onBackupClick}>{t("settings.backupBtn")}</Button>
+            <Button onClick={() => onBackupClick(onOpenBackup)}>{t("settings.backupBtn")}</Button>
           </div>
         </div>
       </div>
@@ -164,13 +164,13 @@ const SettingsModal = ({ CONFIG, updateAppConfig }: Props) => {
   );
 };
 
-const onBackupClick = async () => {
+const onBackupClick = async (onOpenBackup: () => void) => {
   // Make a new mutation observer to make sure the modal is gone
   const observer = new MutationObserver(async () => {
     const settingsModal = document.querySelector(".GenericModal[aria-label='Settings']");
     if (!settingsModal) {
       await sleep(100);
-      openModal("BACKUP");
+      onOpenBackup();
       observer.disconnect();
     }
   });
