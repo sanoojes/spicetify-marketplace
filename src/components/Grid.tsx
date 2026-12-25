@@ -199,8 +199,9 @@ class Grid extends React.Component<
   }
 
   switchTo(option: Option) {
-    this.CONFIG.activeTab = option.value;
-    marketplaceStorage.setItem(LOCALSTORAGE_KEYS.activeTab, option.value);
+    const tab = String(option.value);
+    this.CONFIG.activeTab = tab;
+    marketplaceStorage.setItem(LOCALSTORAGE_KEYS.activeTab, tab);
     this.cardList = [];
     // this.requestPage = null;
     this.requestPage = 0;

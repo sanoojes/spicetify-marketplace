@@ -10,7 +10,7 @@ interface Props {
 
 const SortBox = (props: Props) => {
   const _onSelect = (item: Option) => {
-    props.onChange(item.value);
+    props.onChange(String(item.value));
   };
 
   const options: Option[] = props.sortBoxOptions.map((item) => {

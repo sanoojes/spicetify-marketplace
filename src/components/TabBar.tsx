@@ -158,7 +158,7 @@ const TabBar = React.forwardRef(
           {options
             .filter((_, id) => !droplistItem.includes(id))
             .map((item) => (
-              <TabBarItemWithTranslation key={item.value} item={item} switchTo={switchCallback} />
+              <TabBarItemWithTranslation key={String(item.value)} item={item} switchTo={switchCallback} />
             ))}
           {droplistItem.length || childrenSizes.length === 0 ? (
             <TabBarMore items={droplistItem.map((i) => options[i]).filter((i) => i)} switchTo={switchCallback} />

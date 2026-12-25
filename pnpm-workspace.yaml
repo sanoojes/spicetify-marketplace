@@ -1,6 +1,4 @@
-allowBuilds:
-  "@parcel/watcher": true
-  esbuild: true
-  less: true
 minimumReleaseAgeExclude:
-  - '@spicemod/creator@1.0.0-beta.2'
+  - '@spicemod/creator@1.0.0-beta.3'
+  - i18next@27.2.17
+  - react-i18next@18.0.5
