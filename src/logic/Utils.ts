@@ -1,5 +1,4 @@
-import Chroma from "chroma-js";
-import { t } from "i18next";
+import { t } from "#/logic/i18n";
 
 import type { CardProps } from "#/components/Card/Card";
 import { LOCALSTORAGE_KEYS } from "#/constants";
@@ -474,6 +473,29 @@ async function waitForPlayerItem(): Promise<Spicetify.PlayerTrack | undefined> {
   });
 }
 
+// Spicetify color schemes are stored as hex strings (#RGB, #RGBA, #RRGGBB, #RRGGBBAA).
+// Non-hex inputs fall back to 0 so sorting stays deterministic without chroma-js.
+function hexRelativeLuminance(hex: string) {
+  if (typeof hex !== "string") return 0;
+  let normalized = hex.trim().replace(/^#/, "");
+  if (normalized.length === 3 || normalized.length === 4) {
+    normalized = normalized
+      .slice(0, 3)
+      .split("")
+      .map((ch) => ch + ch)
+      .join("");
+  } else if (normalized.length === 8) {
+    normalized = normalized.slice(0, 6);
+  }
+  if (!/^[0-9a-f]{6}$/i.test(normalized)) return 0;
+
+  const toLinear = (offset: number) => {
+    const channel = Number.parseInt(normalized.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * toLinear(0) + 0.7152 * toLinear(2) + 0.0722 * toLinear(4);
+}
+
 export const initAlbumArtBasedColor = (scheme: ColourScheme) => {
   // Add a listener for the album art changing
   // and update the color scheme accordingly
@@ -505,13 +527,9 @@ export const initAlbumArtBasedColor = (scheme: ColourScheme) => {
         colorMap.set(value, [key]);
       }
     }
-    // Order the color map by how similar the colors are to each other
+    // Order the color map by relative luminance (same sort order as CIE Lab L*).
     const orderedColorMap = new Map(
-      [...colorMap.entries()].sort((a, b) => {
-        const aColor = Chroma(a[0]);
-        const bColor = Chroma(b[0]);
-        return aColor.get("lab.l") - bColor.get("lab.l");
-      })
+      [...colorMap.entries()].sort((a, b) => hexRelativeLuminance(a[0]) - hexRelativeLuminance(b[0]))
     );
     colorMap = orderedColorMap;
     // replace the keys in the color map with the new colors

@@ -2,7 +2,7 @@
 // AUTHOR: theRealPadster, CharlieS1103
 // DESCRIPTION: Companion extension for Spicetify Marketplace
 
-import { t } from "i18next";
+import i18n, { t } from "i18next";
 
 import { LOCALSTORAGE_KEYS, MARKETPLACE_VERSION } from "#/constants";
 import {
@@ -30,13 +30,37 @@ import {
   parseCSS,
   resetMarketplace
 } from "#/logic/Utils";
+import locales from "#/resources/locales";
 import type { RepoType } from "#/types/marketplace-types";
+
+async function initI18n() {
+  if (!i18n.isInitialized) {
+    await i18n.init({
+      resources: locales,
+      // Prefer Spotify's client locale when available; older CLI wrappers do not expose Locale.
+      lng: Spicetify.Locale?.getLocale?.() ?? navigator.language,
+      fallbackLng: "en",
+      interpolation: {
+        escapeValue: false // react already safes from xss => https://www.i18next.com/translation-function/interpolation#unescape
+      }
+    });
+  }
+
+  // Expose the initialized instance early so the custom app can reuse it even if
+  // storage hydration fails below.
+  window.Marketplace = {
+    ...window.Marketplace,
+    i18n
+  };
+}
 
 (async function init() {
   if (!Spicetify.LocalStorage || !Spicetify.showNotification) {
     setTimeout(init, 100);
     return;
   }
+
+  await initI18n();
 
   // https://github.com/satya164/react-simple-code-editor/issues/86
   const reactSimpleCodeEditorFix = document.createElement("script");
@@ -57,6 +81,7 @@ import type { RepoType } from "#/types/marketplace-types";
 
   // Expose useful methods in global context
   window.Marketplace = {
+    ...window.Marketplace,
     // Should allow you to reset Marketplace from the dev console if it's b0rked
     reset: resetMarketplace,
     // Export all marketplace localstorage keys

@@ -1,28 +1,17 @@
-import i18n, { t } from "i18next";
 import React from "react";
-import { initReactI18next, withTranslation } from "react-i18next";
+import { setI18n, withTranslation } from "react-i18next";
 
 import "#/styles/styles.scss";
 import Grid from "#/components/Grid";
 import ReadmePage from "#/components/ReadmePage";
 import { ALL_TABS, CUSTOM_APP_PATH, LOCALSTORAGE_KEYS } from "#/constants";
+import { getI18n, t, waitForI18n } from "#/logic/i18n";
 import { hydrateMarketplaceStorage, marketplaceStorage } from "#/logic/Storage";
 import { getLocalStorageDataFromKey } from "#/logic/Utils";
-import locales from "#/resources/locales";
 import type { Config, TabItemConfig } from "#/types/marketplace-types";
 
-i18n
-  .use(initReactI18next) // passes i18n down to react-i18next
-  .init({
-    // the translations
-    resources: locales,
-    // Prefer Spotify's client locale when available; older CLI wrappers do not expose Locale.
-    lng: Spicetify.Locale?.getLocale?.() ?? navigator.language,
-    fallbackLng: "en",
-    interpolation: {
-      escapeValue: false // react already safes from xss => https://www.i18next.com/translation-function/interpolation#unescape
-    }
-  });
+const i18n = getI18n();
+if (i18n) setI18n(i18n);
 
 class App extends React.Component<
   {
@@ -124,6 +113,11 @@ class App extends React.Component<
   }
 
   async componentDidMount() {
+    if (!getI18n()) {
+      const sharedI18n = await waitForI18n();
+      if (sharedI18n) setI18n(sharedI18n);
+    }
+
     try {
       await hydrateMarketplaceStorage();
     } catch (error) {

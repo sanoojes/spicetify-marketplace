@@ -1,4 +1,4 @@
-import { t } from "i18next";
+import { t } from "#/logic/i18n";
 import React from "react";
 
 import { LATEST_RELEASE_URL, MARKETPLACE_VERSION, RELEASES_URL } from "#/constants";

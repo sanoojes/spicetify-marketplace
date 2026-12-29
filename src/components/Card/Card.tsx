@@ -1,4 +1,4 @@
-import { t } from "i18next";
+import { t } from "#/logic/i18n";
 import React, { type Key } from "react";
 import { withTranslation } from "react-i18next";
 

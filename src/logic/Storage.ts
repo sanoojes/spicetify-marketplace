@@ -1,6 +1,6 @@
-import Dexie, { type EntityTable } from "dexie";
-
 const DATABASE_NAME = "spicetify-marketplace";
+const DATABASE_VERSION = 2;
+const STORE_NAME = "settings";
 const MARKETPLACE_KEY_PREFIX = "marketplace:";
 const LOCAL_STORAGE_MIGRATION_KEY = "internal:local-storage-migrated";
 const HYDRATION_RETRY_DELAYS_MS = [150, 400, 1000];
@@ -13,34 +13,83 @@ type StoredRecord = {
 const cache = new Map<string, string>();
 const persistedCache = new Map<string, string>();
 const cacheRevisions = new Map<string, number>();
-let database: Dexie | null = null;
-let settings: EntityTable<StoredRecord, "key"> | null = null;
+let database: IDBDatabase | null = null;
+let databasePromise: Promise<IDBDatabase> | null = null;
 let databaseUnavailable = false;
 let hydrationPromise: Promise<void> | null = null;
 let mutationQueue: Promise<void> = Promise.resolve();
 let mutationRevision = 0;
 let hydrated = false;
 
-function getSettingsTable() {
+function openDatabase(): Promise<IDBDatabase> | null {
   if (databaseUnavailable || !window.indexedDB) return null;
-  if (settings) return settings;
+  if (database) return Promise.resolve(database);
+  if (databasePromise) return databasePromise;
 
-  database = new Dexie(DATABASE_NAME);
-  database.version(1).stores({ settings: "key" });
-  database
-    .version(2)
-    .stores({ settings: "key" })
-    .upgrade(async (transaction) => {
-      await transaction.table("settings").put({ key: LOCAL_STORAGE_MIGRATION_KEY, value: "1" });
-    });
-  settings = database.table<StoredRecord, "key">("settings") as EntityTable<StoredRecord, "key">;
-  return settings;
+  databasePromise = new Promise<IDBDatabase>((resolve, reject) => {
+    const request = window.indexedDB.open(DATABASE_NAME, DATABASE_VERSION);
+
+    request.onupgradeneeded = (event) => {
+      const db = request.result;
+      const store = db.objectStoreNames.contains(STORE_NAME)
+        ? request.transaction?.objectStore(STORE_NAME)
+        : db.createObjectStore(STORE_NAME, { keyPath: "key" });
+
+      if (event.oldVersion < 2 && store) {
+        store.put({ key: LOCAL_STORAGE_MIGRATION_KEY, value: "1" });
+      }
+    };
+
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onversionchange = () => {
+        resetDatabase();
+      };
+      database = db;
+      databasePromise = null;
+      resolve(db);
+    };
+
+    request.onerror = () => {
+      databasePromise = null;
+      reject(request.error ?? new Error("Failed to open Marketplace IndexedDB database"));
+    };
+
+    request.onblocked = () => {
+      databasePromise = null;
+      reject(new Error("Marketplace IndexedDB upgrade was blocked"));
+    };
+  });
+
+  return databasePromise;
+}
+
+function readAllRecords(db: IDBDatabase): Promise<StoredRecord[]> {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, "readonly");
+    const request = transaction.objectStore(STORE_NAME).getAll();
+    request.onsuccess = () => resolve(request.result as StoredRecord[]);
+    request.onerror = () => reject(request.error ?? new Error("Failed to read Marketplace IndexedDB records"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Marketplace IndexedDB read aborted"));
+  });
+}
+
+function writeRecords(db: IDBDatabase, updates: StoredRecord[], removals: string[]): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const transaction = db.transaction(STORE_NAME, "readwrite");
+    const store = transaction.objectStore(STORE_NAME);
+    for (const record of updates) store.put(record);
+    for (const key of removals) store.delete(key);
+    transaction.oncomplete = () => resolve();
+    transaction.onerror = () => reject(transaction.error ?? new Error("Failed to write Marketplace IndexedDB records"));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Marketplace IndexedDB write aborted"));
+  });
 }
 
 function resetDatabase() {
   database?.close();
   database = null;
-  settings = null;
+  databasePromise = null;
 }
 
 function disableDatabase() {
@@ -84,17 +133,15 @@ async function persistChanges(previous: Map<string, string>, next: Map<string, s
   const removals = Array.from(previous.keys()).filter((key) => !next.has(key));
   if (updates.length === 0 && removals.length === 0) return;
 
-  const table = getSettingsTable();
-  if (!table || !database) {
+  const dbPromise = openDatabase();
+  if (!dbPromise) {
     for (const { key, value } of updates) window.localStorage.setItem(key, value);
     for (const key of removals) window.localStorage.removeItem(key);
     return;
   }
 
-  await database.transaction("rw", table, async () => {
-    if (updates.length > 0) await table.bulkPut(updates);
-    if (removals.length > 0) await table.bulkDelete(removals);
-  });
+  const db = await dbPromise;
+  await writeRecords(db, updates, removals);
 }
 
 function mutateStorage(mutate: (draft: Map<string, string>) => void, optimistic = false) {
@@ -128,10 +175,11 @@ function mutateStorage(mutate: (draft: Map<string, string>) => void, optimistic 
 }
 
 async function loadIndexedDBCache() {
-  const table = getSettingsTable();
-  if (!table) return false;
+  const dbPromise = openDatabase();
+  if (!dbPromise) return false;
 
-  const records = await table.toArray();
+  const db = await dbPromise;
+  const records = await readAllRecords(db);
   let localStorageMigrationComplete = false;
   for (const { key, value } of records) {
     if (key === LOCAL_STORAGE_MIGRATION_KEY) {
@@ -160,14 +208,13 @@ async function migrateLocalStorage(localStorageMigrationComplete: boolean) {
   }
   if (legacyKeys.length === 0 && localStorageMigrationComplete) return;
 
-  const table = getSettingsTable();
+  const dbPromise = openDatabase();
   let migrationPersisted = false;
-  if (table && database) {
+  if (dbPromise) {
     try {
       if (!localStorageMigrationComplete) {
-        await database.transaction("rw", table, async () => {
-          await table.bulkPut([...records, { key: LOCAL_STORAGE_MIGRATION_KEY, value: "1" }]);
-        });
+        const db = await dbPromise;
+        await writeRecords(db, [...records, { key: LOCAL_STORAGE_MIGRATION_KEY, value: "1" }], []);
       }
       migrationPersisted = true;
     } catch (error) {

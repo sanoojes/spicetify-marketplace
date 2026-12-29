@@ -1,4 +1,4 @@
-import { t } from "i18next";
+import { t } from "#/logic/i18n";
 import React from "react";
 
 import { LOCALSTORAGE_KEYS, MARKETPLACE_VERSION } from "#/constants";

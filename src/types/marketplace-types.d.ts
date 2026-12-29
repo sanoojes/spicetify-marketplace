@@ -1,6 +1,10 @@
+import type { i18n } from "i18next";
+
 declare global {
   interface Window {
-    Marketplace: Record<string, unknown>;
+    Marketplace: Record<string, unknown> & {
+      i18n?: i18n;
+    };
   }
 }
 

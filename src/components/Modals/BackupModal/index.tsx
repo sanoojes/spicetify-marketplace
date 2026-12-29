@@ -1,4 +1,4 @@
-import { t } from "i18next";
+import { t } from "#/logic/i18n";
 import { highlight, languages } from "prismjs/components/prism-core";
 import React from "react";
 import Editor from "react-simple-code-editor";

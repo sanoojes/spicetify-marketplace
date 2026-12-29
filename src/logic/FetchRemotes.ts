@@ -1,4 +1,4 @@
-import { t } from "i18next";
+import { t } from "#/logic/i18n";
 
 import { BLACKLIST_URL, ITEMS_PER_REQUEST, SNIPPETS_URL } from "#/constants";
 import { manifestSchema } from "#/logic/Schemas";

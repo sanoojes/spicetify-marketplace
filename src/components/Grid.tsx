@@ -1,7 +1,7 @@
 import React from "react";
 import type { Option } from "react-dropdown";
 import { withTranslation } from "react-i18next";
-import semver from "semver";
+import gt from "semver/functions/gt";
 
 const Spicetify = window.Spicetify;
 
@@ -483,7 +483,7 @@ class Grid extends React.Component<
           });
 
           try {
-            this.setState({ newUpdate: semver.gt(result.name, MARKETPLACE_VERSION) });
+            this.setState({ newUpdate: gt(result.name, MARKETPLACE_VERSION) });
           } catch (err) {
             console.error(err);
           }
