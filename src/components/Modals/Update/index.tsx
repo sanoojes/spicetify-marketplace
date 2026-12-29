@@ -2,6 +2,7 @@ import { t } from "#/logic/i18n";
 import React from "react";
 
 import { LATEST_RELEASE_URL, MARKETPLACE_VERSION, RELEASES_URL } from "#/constants";
+import { fetchLatestReleaseJson } from "#/logic/GitHubApi";
 import { getMarkdownHTML } from "#/logic/Utils";
 
 async function fetchLatestReleaseInfo(): Promise<{
@@ -9,19 +10,15 @@ async function fetchLatestReleaseInfo(): Promise<{
   changelog: string | null;
 } | null> {
   try {
-    const result = await fetch(LATEST_RELEASE_URL);
-    const resultJson = await result.json();
+    const resultJson = await fetchLatestReleaseJson(LATEST_RELEASE_URL);
+    if (!resultJson) return null;
     const { body, tag_name, message } = resultJson;
-    return body && tag_name && !message
-      ? {
-          version: tag_name.replace("v", ""),
-          changelog: await getMarkdownHTML(
-            body.match(/## What's Changed([\s\S]*?)(\r\n\r|\n\n##)/)[1],
-            "spicetify",
-            "marketplace"
-          )
-        }
-      : null;
+    if (typeof body !== "string" || typeof tag_name !== "string" || message) return null;
+    const changelogMatch = body.match(/## What's Changed([\s\S]*?)(\r\n\r|\n\n##)/);
+    return {
+      version: tag_name.replace("v", ""),
+      changelog: changelogMatch ? await getMarkdownHTML(changelogMatch[1], "spicetify", "marketplace") : null
+    };
   } catch (error) {
     console.error(error);
     return null;

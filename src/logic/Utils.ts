@@ -1,3 +1,4 @@
+import { githubFetch, isRateLimitError } from "#/logic/GitHubApi";
 import { t } from "#/logic/i18n";
 
 import type { CardProps } from "#/components/Card/Card";
@@ -669,7 +670,7 @@ export async function getMarkdownHTML(markdown: string, user: string, repo: stri
       mode: "gfm"
     };
 
-    const response = await fetch("https://api.github.com/markdown", {
+    const response = await githubFetch("https://api.github.com/markdown", {
       method: "POST",
       body: JSON.stringify(postBody)
     });
@@ -679,7 +680,11 @@ export async function getMarkdownHTML(markdown: string, user: string, repo: stri
     const html = await response.text();
 
     return html;
-  } catch {
+  } catch (error) {
+    if (isRateLimitError(error)) {
+      console.warn(error.message);
+      Spicetify.showNotification(t("notifications.tooManyRequests"), true, 5000);
+    }
     return null;
   }
 }

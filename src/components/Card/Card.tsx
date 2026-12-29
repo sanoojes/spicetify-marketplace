@@ -1,3 +1,4 @@
+import { githubFetch, isRateLimitError } from "#/logic/GitHubApi";
 import { t } from "#/logic/i18n";
 import React, { type Key } from "react";
 import { withTranslation } from "react-i18next";
@@ -155,7 +156,13 @@ export class Card extends React.Component<
       const url = `https://api.github.com/repos/${this.props.item.user}/${this.props.item.repo}`;
       // TODO: This implementation could probably be improved.
       // It might have issues when quickly switching between tabs.
-      const response = await fetch(url);
+      let response: Response;
+      try {
+        response = await githubFetch(url);
+      } catch (error) {
+        if (isRateLimitError(error)) console.warn(error.message);
+        return;
+      }
       if (!response.ok) return;
       const { stargazers_count, pushed_at } = await response.json();
       if (!this.isInstalled()) return;

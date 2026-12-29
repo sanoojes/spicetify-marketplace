@@ -21,6 +21,7 @@ import {
   getNextPage,
   getTaggedRepos
 } from "#/logic/FetchRemotes";
+import { fetchLatestReleaseJson } from "#/logic/GitHubApi";
 import { openModal } from "#/logic/LaunchModals";
 import { safeParse } from "valibot";
 import { storedCardItemSchema } from "#/logic/Schemas";
@@ -474,25 +475,23 @@ class Grid extends React.Component<
   */
   async componentDidMount() {
     // Checks for new Marketplace updates
-    fetch(LATEST_RELEASE_URL)
-      .then((res) => res.json())
-      .then(
-        (result) => {
-          if (result.message) throw result;
-          this.setState({
-            version: result.name
-          });
+    fetchLatestReleaseJson(LATEST_RELEASE_URL).then(
+      (result) => {
+        if (!result || result.message || typeof result.name !== "string") return;
+        this.setState({
+          version: result.name
+        });
 
-          try {
-            this.setState({ newUpdate: gt(result.name, MARKETPLACE_VERSION) });
-          } catch (err) {
-            console.error(err);
-          }
-        },
-        (error) => {
-          console.error("Failed to check for updates", error);
+        try {
+          this.setState({ newUpdate: gt(result.name, MARKETPLACE_VERSION) });
+        } catch (err) {
+          console.error(err);
         }
-      );
+      },
+      (error) => {
+        console.error("Failed to check for updates", error);
+      }
+    );
 
     this.gridUpdateTabs = this.updateTabs.bind(this);
     this.gridUpdatePostsVisual = this.updatePostsVisual.bind(this);

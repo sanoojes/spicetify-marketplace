@@ -1,6 +1,7 @@
 import { t } from "#/logic/i18n";
 
 import { BLACKLIST_URL, ITEMS_PER_REQUEST, SNIPPETS_URL } from "#/constants";
+import { githubFetch, isRateLimitError } from "#/logic/GitHubApi";
 import { safeParse } from "valibot";
 import { manifestSchema } from "#/logic/Schemas";
 import { marketplaceStorage } from "#/logic/Storage";
@@ -73,15 +74,24 @@ export async function getTaggedRepos(
 
   // Cache by the exact request, so sort modes that send the same GitHub query
   // (e.g. Newest and Last Updated) share results instead of fetching them twice.
+  let rateLimited = false;
   const allRepos: RepoSearchPage | null =
     JSON.parse(window.sessionStorage.getItem(url) || "null") ||
-    (await fetch(url)
-      .then((res) => res.json())
+    (await githubFetch(url)
+      .then((res) => (res.ok ? res.json() : null))
       .then((res) => (res?.items ? { total_count: res.total_count, items: res.items.map(trimRepoSearchItem) } : null))
-      .catch(() => null));
+      .catch((error) => {
+        if (isRateLimitError(error)) {
+          rateLimited = true;
+          console.warn(error.message);
+        }
+        return null;
+      }));
 
   if (!allRepos?.items) {
-    Spicetify.showNotification(t("notifications.tooManyRequests"), true, 5000);
+    if (rateLimited) {
+      Spicetify.showNotification(t("notifications.tooManyRequests"), true, 5000);
+    }
     return { total_count: 0, page_count: 0, items: [] };
   }
 
