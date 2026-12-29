@@ -22,6 +22,7 @@ import {
   getTaggedRepos
 } from "#/logic/FetchRemotes";
 import { openModal } from "#/logic/LaunchModals";
+import { safeParse } from "valibot";
 import { storedCardItemSchema } from "#/logic/Schemas";
 import { marketplaceStorage } from "#/logic/Storage";
 import {
@@ -287,15 +288,15 @@ class Grid extends React.Component<
           if (installedStuff[type].length) {
             const installedOfType: CardItem[] = [];
             for (const itemKey of installedStuff[type]) {
-              const installedItem = storedCardItemSchema.safeParse(getLocalStorageDataFromKey(itemKey));
+              const installedItem = safeParse(storedCardItemSchema, getLocalStorageDataFromKey(itemKey));
               if (this.isStaleRequest(requestId)) return -1;
 
               if (!installedItem.success) {
-                console.warn(`Skipping invalid installed item ${itemKey}`, installedItem.error);
+                console.warn(`Skipping invalid installed item ${itemKey}`, installedItem.issues);
                 continue;
               }
 
-              installedOfType.push(installedItem.data as CardItem);
+              installedOfType.push(installedItem.output as CardItem);
             }
 
             sortCardItems(installedOfType, this.CONFIG.sort);

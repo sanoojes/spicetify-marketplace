@@ -29,6 +29,9 @@ importers:
       semver:
         specifier: 7.8.6
         version: 7.8.6
+      valibot:
+        specifier: ^1.6.0
+        version: 1.6.0(typescript@6.0.3)
     devDependencies:
       '@spicemod/creator':
         specifier: 1.0.0-beta.3

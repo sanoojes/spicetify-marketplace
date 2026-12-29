@@ -1,6 +1,7 @@
 import { t } from "#/logic/i18n";
 
 import { BLACKLIST_URL, ITEMS_PER_REQUEST, SNIPPETS_URL } from "#/constants";
+import { safeParse } from "valibot";
 import { manifestSchema } from "#/logic/Schemas";
 import { marketplaceStorage } from "#/logic/Storage";
 import { addToSessionStorage, cacheInSessionStorage, isBlacklisted, processAuthors } from "#/logic/Utils";
@@ -186,9 +187,9 @@ async function loadRepoManifest(user: string, repo: string, url: string) {
   if (!Array.isArray(manifests)) manifests = [manifests];
 
   const parsedManifests = manifests.flatMap((manifest) => {
-    const parsed = manifestSchema.safeParse(manifest);
-    if (parsed.success) return [parsed.data];
-    console.warn(`Invalid Marketplace manifest from ${user}/${repo}`, parsed.error);
+    const parsed = safeParse(manifestSchema, manifest);
+    if (parsed.success) return [parsed.output];
+    console.warn(`Invalid Marketplace manifest from ${user}/${repo}`, parsed.issues);
     return [];
   });
 
